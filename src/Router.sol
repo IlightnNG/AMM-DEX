@@ -100,9 +100,8 @@ contract Router {
             (address input, address output) = (path[i], path[i + 1]);
             address pair = _pairFor(input, output);
             address receiver = i == path.length - 2 ? to : _pairFor(path[i + 1], path[i + 2]);
-            (uint256 amount0Out, uint256 amount1Out) = input < output
-                ? (uint256(0), amounts[i + 1])
-                : (amounts[i + 1], uint256(0));
+            (uint256 amount0Out, uint256 amount1Out) =
+                input < output ? (uint256(0), amounts[i + 1]) : (amounts[i + 1], uint256(0));
             IPair(pair).swap(amount0Out, amount1Out, receiver, "");
         }
     }

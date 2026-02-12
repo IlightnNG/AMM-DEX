@@ -4,10 +4,7 @@ pragma solidity 0.8.20;
 /// @title 交易对接口：储备量、swap、流动性
 interface IPair {
     /// @notice 当前储备量（token0, token1, 时间戳）
-    function getReserves()
-        external
-        view
-        returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
+    function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
 
     /// @notice 用 amountIn 的 tokenIn 换取的 tokenOut 数量（不含手续费时的理论值，仅读）
     function getAmountOut(uint256 amountIn, address tokenIn) external view returns (uint256 amountOut);
@@ -24,12 +21,7 @@ interface IPair {
     /// @param amount1Out 转出的 token1 数量
     /// @param to 接收地址
     /// @param data 若长度>0 则对 to 做闪电贷回调（本阶段可传 ""）
-    function swap(
-        uint256 amount0Out,
-        uint256 amount1Out,
-        address to,
-        bytes calldata data
-    ) external;
+    function swap(uint256 amount0Out, uint256 amount1Out, address to, bytes calldata data) external;
 
     /// @notice LP 代币地址（Router 撤流动性时需将 LP 转给 Pair）
     function liquidityToken() external view returns (address);

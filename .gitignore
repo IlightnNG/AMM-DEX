@@ -10,8 +10,9 @@ out/
 # Docs
 docs/
 
-# Dotenv file
+# Dotenv file（含私钥与 RPC，勿提交）
 .env
+frontend/.env
 
 # Frontend
 frontend/node_modules/

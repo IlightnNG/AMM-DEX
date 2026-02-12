@@ -15,20 +15,27 @@ contract Pair is IPair, ReentrancyGuard {
     address public immutable token1;
     address public immutable factory;
 
-    uint112 private reserve0;   // 储备量 0（用 112 位节省 gas，与 Uniswap V2 一致）
+    uint112 private reserve0; // 储备量 0（用 112 位节省 gas，与 Uniswap V2 一致）
     uint112 private reserve1;
-    uint32  private blockTimestampLast;
+    uint32 private blockTimestampLast;
 
-    uint256 public constant FEE_DENOM = 10000;  // 手续费分母，30 表示 0.30%
+    uint256 public constant FEE_DENOM = 10000; // 手续费分母，30 表示 0.30%
     uint256 public constant FEE_NUM = 30;
-    uint256 public constant MINIMUM_LIQUIDITY = 10 ** 3;  // 首次铸造时锁仓，防操纵
+    uint256 public constant MINIMUM_LIQUIDITY = 10 ** 3; // 首次铸造时锁仓，防操纵
     address private constant DEAD = 0x000000000000000000000000000000000000dEaD;
 
-    address public liquidityToken;  // LP ERC20 地址
+    address public liquidityToken; // LP ERC20 地址
 
     event Mint(address indexed sender, uint256 amount0, uint256 amount1);
     event Burn(address indexed sender, uint256 amount0, uint256 amount1, address indexed to);
-    event Swap(address indexed sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, address indexed to);
+    event Swap(
+        address indexed sender,
+        uint256 amount0In,
+        uint256 amount1In,
+        uint256 amount0Out,
+        uint256 amount1Out,
+        address indexed to
+    );
     event Sync(uint112 reserve0, uint112 reserve1);
 
     constructor(address _token0, address _token1, address _factory) {
@@ -48,7 +55,15 @@ contract Pair is IPair, ReentrancyGuard {
     }
 
     /// @dev 内部：更新储备并触发 Sync 事件（swap/mint/burn 后调用）
-    function _update(uint256 balance0, uint256 balance1, uint112 /* _reserve0 */, uint112 /* _reserve1 */) private {
+    function _update(
+        uint256 balance0,
+        uint256 balance1,
+        uint112,
+        /* _reserve0 */
+        uint112 /* _reserve1 */
+    )
+        private
+    {
         require(balance0 <= type(uint112).max && balance1 <= type(uint112).max, "Pair: overflow");
         reserve0 = uint112(balance0);
         reserve1 = uint112(balance1);
@@ -60,8 +75,10 @@ contract Pair is IPair, ReentrancyGuard {
     /// @param amountIn 输入数量
     /// @param tokenIn 输入代币地址（必须是 token0 或 token1）
     function getAmountOut(uint256 amountIn, address tokenIn) external view returns (uint256 amountOut) {
+        require(tokenIn == token0 || tokenIn == token1, "Pair: invalid token");
         (uint112 _reserve0, uint112 _reserve1,) = (reserve0, reserve1, blockTimestampLast);
-        (uint256 reserveIn, uint256 reserveOut) = tokenIn == token0 ? (uint256(_reserve0), uint256(_reserve1)) : (uint256(_reserve1), uint256(_reserve0));
+        (uint256 reserveIn, uint256 reserveOut) =
+            tokenIn == token0 ? (uint256(_reserve0), uint256(_reserve1)) : (uint256(_reserve1), uint256(_reserve0));
         require(amountIn > 0 && reserveIn > 0 && reserveOut > 0, "Pair: invalid input");
         uint256 amountInWithFee = amountIn * (FEE_DENOM - FEE_NUM) / FEE_DENOM;
         // amountOut = reserveOut * amountInWithFee / (reserveIn + amountInWithFee)，向下取整
@@ -149,12 +166,7 @@ contract Pair is IPair, ReentrancyGuard {
 
     /// @notice 将 reserve 同步为当前余额（Router 加流动性后可能调用）
     function sync() external {
-        _update(
-            IERC20(token0).balanceOf(address(this)),
-            IERC20(token1).balanceOf(address(this)),
-            reserve0,
-            reserve1
-        );
+        _update(IERC20(token0).balanceOf(address(this)), IERC20(token1).balanceOf(address(this)), reserve0, reserve1);
     }
 
     function _sqrt(uint256 y) private pure returns (uint256 z) {

@@ -73,7 +73,9 @@ contract Factory is IFactory {
         }
         if (strLen == 0) strLen = 32;
         bytes memory s = new bytes(strLen);
-        for (uint256 i = 0; i < strLen; i++) s[i] = b[32 + i];
+        for (uint256 i = 0; i < strLen; i++) {
+            s[i] = b[32 + i];
+        }
         return string(s);
     }
 
@@ -91,8 +93,8 @@ contract Factory is IFactory {
     }
 
     function _hexChar(uint8 d) internal pure returns (bytes1) {
-        if (d < 10) return bytes1(0x30 + d);   // '0'..'9'
-        return bytes1(0x61 + d - 10);         // 'a'..'f'
+        if (d < 10) return bytes1(0x30 + d); // '0'..'9'
+        return bytes1(0x61 + d - 10); // 'a'..'f'
     }
 
     event PairCreated(address indexed token0, address indexed token1, address pair, uint256 pairCount);
